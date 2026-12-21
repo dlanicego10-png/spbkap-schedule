@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#14161A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="СПб КАП" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <title>Расписание СПб КАП • 18 143-26</title>
+  <style>
+    :root {
+      --bg: #14161A;
+      --card: #1E2127;
+      --border: #303540;
+      --input: #262A32;
+      --text: #F3F4F6;
+      --sub: #9CA3AF;
+      --primary: #2563EB;
+      --primary-hover: #1D4ED8;
+      --secondary: #2D333F;
+      --secondary-hover: #3B4252;
+      --ok: #10B981;
+      --err: #EF4444;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: max(20px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom));
+    }
+    .wrap {
+      width: 100%;
+      max-width: 420px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .logo {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      flex: 0 0 auto;
+      border: 1px solid #2A2A2A;
+    }
+    h1 {
+      font-size: 19px;
+      margin: 0;
+      line-height: 1.2;
+      font-weight: 700;
+    }
+    .sub {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--sub);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .row label {
+      font-size: 13px;
+      color: var(--sub);
+      flex: 0 0 auto;
+    }
+    select {
+      flex: 1;
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--input);
+      color: var(--text);
+      font-size: 14px;
+      padding: 0 10px;
+      outline: none;
+    }
+    button, .btn {
+      width: 100%;
+      min-height: 52px;
+      border: 0;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      transition: background 0.15s ease, transform 0.08s ease;
+    }
+    button:active, .btn:active { transform: scale(0.985); }
+    button:disabled, .btn.disabled { opacity: 0.45; pointer-events: none; }
+    .btn-primary { background: var(--primary); margin-bottom: 10px; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary {
+      background: var(--secondary);
+      border: 1px solid #3A4150;
+      color: var(--text);
+      min-height: 48px;
+      font-size: 14px;
+    }
+    .btn-secondary:hover { background: var(--secondary-hover); }
+    .btn-teacher { font-size: 14px; }
+    .status {
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--ok);
+      font-weight: 600;
+      min-height: 18px;
+    }
+    .status.err { color: var(--err); }
+    .hint {
+      margin-top: 14px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #6B7280;
+    }
+    .hint b { color: #9CA3AF; font-weight: 600; }
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.92);
+      display: none;
+      flex-direction: column;
+      padding: max(16px, env(safe-area-inset-top)) 14px max(20px, env(safe-area-inset-bottom));
+      z-index: 50;
+    }
+    .modal.open { display: flex; }
+    .modal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .modal-title { font-size: 14px; font-weight: 600; color: var(--text); }
+    .modal-close {
+      width: auto;
+      min-height: 36px;
+      padding: 0 14px;
+      font-size: 13px;
+      background: var(--secondary);
+      border-radius: 9px;
+    }
+    .modal-body {
+      flex: 1;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-body img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+    }
+    .modal-tip {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--sub);
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="header">
+      <img class="logo" src="apple-touch-icon.png" alt="СПб КАП" />
+      <div>
+        <h1>Расписание СПб КАП • 18 143-26</h1>
+        <p class="sub">Стадникова Анна Викторовна</p>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="row">
+        <label for="weekSelect">Неделя:</label>
+        <select id="weekSelect"></select>
+      </div>
+
+      <button id="btnGroup" class="btn-primary" disabled>Сохранить расписание</button>
+      <button id="btnTeacher" class="btn-primary btn-teacher" disabled>Сохранить расписание Анны Викторовны</button>
+      <a id="btnIcs" class="btn btn-secondary disabled" href="#">Добавить в Календарь (.ics)</a>
+    </section>
+
+    <div id="status" class="status">Загружаю актуальное расписание…</div>
+    <p class="hint">
+      <b>На iPhone:</b> Safari → «Поделиться» → <b>«На экран «Домой»»</b>.<br />
+      Нажмите кнопку PNG — откроется меню сохранения в Фото (или зажмите картинку).<br />
+      Нажмите <b>.ics</b> — iPhone сам предложит добавить все пары в Календарь (напоминания за 15 мин).
+    </p>
+  </main>
+
+  <div id="imgModal" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-top">
+      <span id="modalTitle" class="modal-title"></span>
+      <button id="modalClose" class="modal-close">Закрыть</button>
+    </div>
+    <div class="modal-body">
+      <img id="modalImg" alt="Расписание" />
+    </div>
+    <div class="modal-tip">Зажмите картинку → «Сохранить в Фото»</div>
+  </div>
+
+  <script>
+    const weekSelect = document.getElementById("weekSelect");
+    const btnGroup = document.getElementById("btnGroup");
+    const btnTeacher = document.getElementById("btnTeacher");
+    const btnIcs = document.getElementById("btnIcs");
+    const statusEl = document.getElementById("status");
+    const imgModal = document.getElementById("imgModal");
+    const modalImg = document.getElementById("modalImg");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalClose = document.getElementById("modalClose");
+
+    let meta = null;
+
+    function setStatus(text, isErr = false) {
+      statusEl.textContent = text;
+      statusEl.classList.toggle("err", isErr);
+    }
+
+    function selectedWeek() {
+      if (!meta || !meta.weeks.length) return null;
+      return meta.weeks[weekSelect.selectedIndex] || meta.weeks[0];
+    }
+
+    function updateIcsLink() {
+      const w = selectedWeek();
+      if (!w) {
+        btnIcs.classList.add("disabled");
+        btnIcs.href = "#";
+        return;
+      }
+      btnIcs.href = `${w.ics}?v=${encodeURIComponent(meta.version)}`;
+      btnIcs.setAttribute("download", `Расписание_18_143-26_${w.date}.ics`);
+      btnIcs.classList.remove("disabled");
+    }
+
+    async function saveOrPreviewPng(url, fileName, title) {
+      setStatus("Готовлю картинку…");
+      const fullUrl = `${url}?v=${encodeURIComponent(meta.version)}`;
+      try {
+        const resp = await fetch(fullUrl, { cache: "no-store" });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const blob = await resp.blob();
+        const file = new File([blob], fileName, { type: "image/png" });
+
+        // На iPhone/Android Share Sheet даёт прямую кнопку «Сохранить изображение»
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({ files: [file], title });
+            setStatus(`Готово: ${fileName}`);
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") {
+              setStatus(`Обновлено: ${meta.updated_at}`);
+              return;
+            }
+          }
+        }
+
+        // Запасной вариант: открываем картинку в полноэкранном окне (на ПК — скачивание)
+        const objUrl = URL.createObjectURL(blob);
+        const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+        if (!isMobile) {
+          const a = document.createElement("a");
+          a.href = objUrl;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(objUrl), 5000);
+          setStatus(`Скачано: ${fileName}`);
+        } else {
+          modalTitle.textContent = title;
+          modalImg.src = objUrl;
+          imgModal.classList.add("open");
+          setStatus(`Обновлено: ${meta.updated_at}`);
+        }
+      } catch (e) {
+        setStatus(`Ошибка загрузки: ${e.message}`, true);
+      }
+    }
+
+    weekSelect.addEventListener("change", updateIcsLink);
+
+    btnGroup.addEventListener("click", () => {
+      const w = selectedWeek();
+      if (!w) return;
+      saveOrPreviewPng(w.png, `Расписание_18_143-26_${w.date}.png`, `Расписание 18 143-26 (с ${w.date})`);
+    });
+
+    btnTeacher.addEventListener("click", () => {
+      if (!meta || !meta.teacher_file) return;
+      const t = meta.teacher_file;
+      saveOrPreviewPng(t.png, `Стадникова_АВ_${t.date}.png`, `${t.name} (с ${t.date})`);
+    });
+
+    modalClose.addEventListener("click", () => {
+      imgModal.classList.remove("open");
+      if (modalImg.src.startsWith("blob:")) URL.revokeObjectURL(modalImg.src);
+      modalImg.src = "";
+    });
+
+    async function init() {
+      try {
+        const resp = await fetch(`data/meta.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!resp.ok) throw new Error("Данные ещё не собраны");
+        meta = await resp.json();
+
+        weekSelect.innerHTML = "";
+        meta.weeks.forEach((w, i) => {
+          const opt = document.createElement("option");
+          opt.value = w.date;
+          opt.textContent = i === 0 ? `С ${w.date} (актуально)` : `С ${w.date}`;
+          weekSelect.appendChild(opt);
+        });
+
+        btnGroup.disabled = meta.weeks.length === 0;
+        btnTeacher.disabled = !meta.teacher_file;
+        updateIcsLink();
+        setStatus(`Обновлено: ${meta.updated_at}`);
+      } catch (e) {
+        setStatus(`Нет данных: ${e.message}`, true);
+      }
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+    init();
+  </script>
+</body>
+</html>

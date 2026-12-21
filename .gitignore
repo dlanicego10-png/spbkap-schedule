@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+latest_teachers.xlsx
+last_teachers_url.txt
+_tmp_*.pdf
+site/data/
