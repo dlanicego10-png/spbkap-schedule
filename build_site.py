@@ -115,6 +115,51 @@ def generate_ics(schedule_dict, location_dict, schedule_date, group=core.TARGET_
     return ("\r\n".join(lines) + "\r\n").encode("utf-8"), events
 
 
+def build_days_data(schedule_dict, location_dict, schedule_date):
+    start_dt = datetime.strptime(schedule_date, "%d.%m.%Y")
+    days = []
+    for day_idx, day_name in enumerate(core.DAYS_OF_WEEK):
+        day_date = start_dt + timedelta(days=day_idx)
+        loc = location_dict.get(day_name, "Учительская")
+        lessons = []
+        for pair_num in range(1, 7):
+            cell = schedule_dict.get(str(pair_num), {}).get(day_name)
+            if not cell or cell.get("continuation"):
+                continue
+
+            span = max(1, min(int(cell.get("rowspan", 1)), 7 - pair_num))
+            end_pair = pair_num + span - 1
+            (sh, sm), _ = PAIR_SCHEDULE_TIMES[pair_num]
+            _, (eh, em) = PAIR_SCHEDULE_TIMES[end_pair]
+            subject = (cell.get("subject") or "Занятие").strip()
+            teacher = (cell.get("teacher") or "").replace("\n", ", ").strip()
+            room = (cell.get("room") or "").strip()
+            lessons.append(
+                {
+                    "pair_label": f"{pair_num} пара" if pair_num == end_pair else f"{pair_num}–{end_pair} пара",
+                    "start": f"{sh:02d}:{sm:02d}",
+                    "end": f"{eh:02d}:{em:02d}",
+                    "start_min": sh * 60 + sm,
+                    "end_min": eh * 60 + em,
+                    "subject": subject,
+                    "teacher": teacher,
+                    "room": room,
+                    "is_exam": "экзамен" in subject.lower(),
+                }
+            )
+        days.append(
+            {
+                "day": day_name,
+                "date": day_date.strftime("%d.%m.%Y"),
+                "short_date": day_date.strftime("%d.%m"),
+                "date_iso": day_date.strftime("%Y-%m-%d"),
+                "location": loc,
+                "lessons": lessons,
+            }
+        )
+    return days
+
+
 def build_all():
     os.makedirs(DATA_DIR, exist_ok=True)
     # Очищаем старые сгенерированные файлы, чтобы не копились устаревшие недели
@@ -160,12 +205,14 @@ def build_all():
             with open(os.path.join(DATA_DIR, ics_name), "wb") as f:
                 f.write(ics_bytes)
 
+            days_data = build_days_data(sched_dict, loc_dict, date_str)
             meta["weeks"].append(
                 {
                     "date": date_str,
                     "png": f"data/{png_name}",
                     "ics": f"data/{ics_name}",
                     "count": ev_count,
+                    "days": days_data,
                 }
             )
             print(f"[OK] Группа {date_str}: {ev_count} занятий -> {png_name}, {ics_name}")
