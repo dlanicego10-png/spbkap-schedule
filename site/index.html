@@ -425,6 +425,7 @@
     .action-icon.white { background: rgba(255, 255, 255, 0.18); color: #FFFFFF; }
     .action-icon.indigo { background: var(--indigo-bg); color: #A5B4FC; }
     .action-icon.emerald { background: var(--emerald-bg); color: #34D399; }
+    .action-icon.amber { background: var(--amber-bg); color: var(--amber); }
 
     .action-text {
       flex: 1;
@@ -559,6 +560,79 @@
       font-size: 12px;
       color: var(--sub);
     }
+
+    /* Модалка виджета для iPhone */
+    .guide-box {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      margin: auto;
+    }
+
+    .guide-steps {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--text-soft);
+      font-size: 13.5px;
+      line-height: 1.55;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .guide-steps b { color: #FFFFFF; }
+
+    .guide-note {
+      margin: 12px 0 0;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--sub);
+      background: var(--card-deep);
+      border: 1px solid #262E3F;
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .guide-actions {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .guide-btn {
+      width: 100%;
+      min-height: 46px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--row-bg);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .guide-btn.primary {
+      border: 0;
+      background: linear-gradient(135deg, #2563EB 0%, #4F46E5 100%);
+      color: #FFFFFF;
+    }
+
+    .guide-status {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--emerald);
+      min-height: 16px;
+    }
   </style>
 </head>
 <body>
@@ -657,6 +731,22 @@
         </span>
         <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
       </a>
+
+      <button id="btnIosWidget" class="action-card" type="button">
+        <span class="action-icon amber">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="8" height="8" rx="2"/>
+            <rect x="13" y="3" width="8" height="12" rx="2"/>
+            <rect x="3" y="13" width="8" height="8" rx="2"/>
+            <rect x="13" y="17" width="8" height="4" rx="1.5"/>
+          </svg>
+        </span>
+        <span class="action-text">
+          <span class="action-title">Виджеты на iPhone</span>
+          <span class="action-desc">Scriptable • 2×2, 4×2, 4×4 и экран блокировки</span>
+        </span>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
     </div>
 
     <!-- Статус -->
@@ -682,6 +772,31 @@
     <div class="modal-tip">Зажмите картинку → «Сохранить в Фото»</div>
   </div>
 
+  <div id="widgetModal" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-top">
+      <span class="modal-title">Виджеты на iPhone</span>
+      <button id="widgetModalClose" class="modal-close" type="button">Закрыть</button>
+    </div>
+    <div class="modal-body">
+      <div class="guide-box">
+        <ol class="guide-steps">
+          <li>Установите бесплатное приложение <b>Scriptable</b> из App Store.</li>
+          <li>Нажмите <b>«Скопировать скрипт»</b> ниже.</li>
+          <li>Откройте Scriptable → <b>+</b> → вставьте код → назовите скрипт <b>СПб КАП</b> → <b>Done</b>.</li>
+          <li>Зажмите рабочий стол iPhone → <b>+</b> → <b>Scriptable</b> → выберите размер (<b>2×2</b>, <b>4×2</b> или <b>4×4</b>).</li>
+          <li>Зажмите виджет → <b>«Редактировать виджет»</b> → поле <b>Script</b> → выберите <b>СПб КАП</b>.</li>
+        </ol>
+        <p class="guide-note">Также поддерживаются виджеты <b>Экрана блокировки</b> (прямоугольный и строчный). Расписание кэшируется локально и обновляется само.</p>
+        <div class="guide-actions">
+          <button id="btnCopyWidget" class="guide-btn primary" type="button">Скопировать скрипт</button>
+          <a class="guide-btn" href="https://apps.apple.com/app/scriptable/id1405459188" target="_blank" rel="noopener">Открыть Scriptable в App Store</a>
+          <a class="guide-btn" href="spbkap_widget.js" target="_blank" rel="noopener">Открыть файл скрипта (.js)</a>
+        </div>
+        <div id="widgetCopyStatus" class="guide-status"></div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const weekSelect = document.getElementById("weekSelect");
     const btnRefresh = document.getElementById("btnRefresh");
@@ -701,6 +816,11 @@
     const modalImg = document.getElementById("modalImg");
     const modalTitle = document.getElementById("modalTitle");
     const modalClose = document.getElementById("modalClose");
+    const btnIosWidget = document.getElementById("btnIosWidget");
+    const widgetModal = document.getElementById("widgetModal");
+    const widgetModalClose = document.getElementById("widgetModalClose");
+    const btnCopyWidget = document.getElementById("btnCopyWidget");
+    const widgetCopyStatus = document.getElementById("widgetCopyStatus");
     const tabButtons = Array.from(document.querySelectorAll(".tab-btn"));
 
     let meta = null;
@@ -1020,6 +1140,47 @@
       imgModal.classList.remove("open");
       if (modalImg.src.startsWith("blob:")) URL.revokeObjectURL(modalImg.src);
       modalImg.src = "";
+    });
+
+    btnIosWidget.addEventListener("click", () => {
+      widgetCopyStatus.textContent = "";
+      widgetModal.classList.add("open");
+    });
+
+    widgetModalClose.addEventListener("click", () => {
+      widgetModal.classList.remove("open");
+    });
+
+    async function copyTextFallback(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return;
+      }
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+    }
+
+    btnCopyWidget.addEventListener("click", async () => {
+      widgetCopyStatus.style.color = "var(--amber)";
+      widgetCopyStatus.textContent = "Загружаю скрипт…";
+      try {
+        const resp = await fetch(`spbkap_widget.js?t=${Date.now()}`, { cache: "no-store" });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const code = await resp.text();
+        await copyTextFallback(code);
+        widgetCopyStatus.style.color = "var(--emerald)";
+        widgetCopyStatus.textContent = "Скопировано! Вставьте в Scriptable → +";
+      } catch (e) {
+        widgetCopyStatus.style.color = "var(--err)";
+        widgetCopyStatus.textContent = "Не удалось скопировать — откройте файл скрипта ниже";
+      }
     });
 
     async function loadMeta(manual = false) {
