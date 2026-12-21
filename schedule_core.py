@@ -603,7 +603,7 @@ def create_schedule_image(schedule_dict, location_dict, schedule_date, group=TAR
     header_dates = get_header_dates(schedule_date)
     max_pair = 6 if any(schedule_dict.get("6", {}).get(d) for d in DAYS_OF_WEEK) else 5
 
-    col_widths = [115] + [225] * 6
+    col_widths = [135] + [225] * 6
     title_h, header_h, loc_h = 52, 60, 40
     min_cell_h = 112
     pad_x, pad_y, line_h = 10, 12, 20
@@ -884,7 +884,7 @@ def parse_teacher_schedule(file_path, teacher_name):
 
 def create_teacher_schedule_image(schedule_dict, teacher_name, excel_date):
     header_dates = get_header_dates(excel_date)
-    col_widths = [115] + [225] * 6
+    col_widths = [135] + [225] * 6
     title_h, header_h = 52, 60
     min_cell_h = 125
     pad_x, pad_y, line_h = 10, 12, 19
