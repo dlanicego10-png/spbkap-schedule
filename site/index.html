@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#0F1117" />
+  <meta id="themeColorMeta" name="theme-color" content="#0F1117" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="СПб КАП" />
@@ -22,9 +22,13 @@
       --text-soft: #F3F4F6;
       --sub: #9CA3AF;
       --muted: #6B7280;
-      --blue: #93C5FD;
-      --blue-bg: rgba(37, 99, 235, 0.22);
-      --blue-border: rgba(96, 165, 250, 0.35);
+      --accent-start: #2563EB;
+      --accent-end: #4F46E5;
+      --accent-text: #93C5FD;
+      --accent-bg: rgba(37, 99, 235, 0.22);
+      --accent-border: rgba(96, 165, 250, 0.35);
+      --hero-text: #FFFFFF;
+      --hero-sub: #DBEAFE;
       --amber: #FBBF24;
       --amber-bg: rgba(245, 158, 11, 0.16);
       --amber-border: rgba(251, 191, 36, 0.38);
@@ -32,6 +36,11 @@
       --emerald-bg: rgba(16, 185, 129, 0.18);
       --indigo-bg: rgba(99, 102, 241, 0.20);
       --err: #EF4444;
+      --card-alpha: 0.92;
+      --row-alpha: 0.88;
+      --border-w: 1px;
+      --font-mult: 1;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -42,6 +51,7 @@
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      transition: background 0.2s ease, color 0.2s ease;
     }
 
     body {
@@ -59,13 +69,13 @@
     .header {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
     }
 
     .logo-box {
-      width: 50px;
-      height: 50px;
-      border-radius: 16px;
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
       background: var(--card);
       border: 1px solid var(--border);
       padding: 4px;
@@ -79,9 +89,11 @@
     .logo-box img {
       width: 100%;
       height: 100%;
-      border-radius: 11px;
+      border-radius: 10px;
       display: block;
     }
+
+    .head-mid { flex: 1; min-width: 0; }
 
     .title-row {
       display: flex;
@@ -92,18 +104,18 @@
 
     h1 {
       margin: 0;
-      font-size: 22px;
+      font-size: calc(21px * var(--font-mult));
       line-height: 1.15;
       font-weight: 800;
       letter-spacing: -0.02em;
     }
 
-    .pill-blue {
+    .pill-accent {
       display: inline-flex;
       align-items: center;
-      background: var(--blue-bg);
-      border: 1px solid var(--blue-border);
-      color: var(--blue);
+      background: var(--accent-bg);
+      border: 1px solid var(--accent-border);
+      color: var(--accent-text);
       font-size: 11px;
       font-weight: 700;
       padding: 2px 9px;
@@ -117,9 +129,9 @@
       background: var(--amber-bg);
       border: 1px solid var(--amber-border);
       color: var(--amber);
-      font-size: 11px;
+      font-size: calc(10.5px * var(--font-mult));
       font-weight: 700;
-      padding: 2px 8px;
+      padding: 2px 7px;
       border-radius: 999px;
       white-space: nowrap;
       flex: 0 0 auto;
@@ -127,23 +139,45 @@
 
     .pill-amber.hidden { display: none; }
 
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--sub);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex: 0 0 auto;
+      padding: 0;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn.spinning svg { animation: spin 0.7s linear infinite; }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
     /* Живая карточка ближайшего занятия */
     .next-card {
       margin-top: 18px;
-      background: linear-gradient(150deg, #1B2232 0%, var(--card-deep) 100%);
-      border: 1px solid #2C374D;
+      background: var(--next-bg, var(--card-deep));
+      border: var(--border-w) solid var(--border);
       border-radius: 20px;
       padding: 16px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+      box-shadow: var(--shadow);
       cursor: pointer;
       transition: transform 0.1s ease, border-color 0.15s ease;
     }
 
+    .next-card.hidden { display: none; }
     .next-card:active { transform: scale(0.99); }
-    .next-card.active-now {
-      border-color: rgba(59, 130, 246, 0.65);
-      background: linear-gradient(150deg, #1C2944 0%, #141B2B 100%);
-    }
+    .next-card.active-now { border-color: var(--accent-text); }
 
     .next-top {
       display: flex;
@@ -156,17 +190,15 @@
       font-size: 10.5px;
       font-weight: 800;
       letter-spacing: 0.06em;
-      color: var(--blue);
+      color: var(--accent-text);
       text-transform: uppercase;
     }
 
-    .next-card.active-now .next-label {
-      color: #34D399;
-    }
+    .next-card.active-now .next-label { color: var(--emerald); }
 
     .next-subject {
       margin: 8px 0 0;
-      font-size: 17px;
+      font-size: calc(17px * var(--font-mult));
       line-height: 1.3;
       font-weight: 700;
       color: var(--text);
@@ -174,18 +206,18 @@
 
     .next-meta {
       margin: 5px 0 0;
-      font-size: 12.5px;
+      font-size: calc(12.5px * var(--font-mult));
       line-height: 1.4;
       color: var(--sub);
     }
 
-    /* Блок виджет-превью расписания */
+    /* Блок расписания */
     .schedule-card {
       margin-top: 14px;
-      background: var(--card-deep);
-      border: 1px solid #262E3F;
+      background: var(--sched-bg, var(--card-deep));
+      border: var(--border-w) solid var(--border);
       border-radius: 20px;
-      padding: 14px;
+      padding: 13px;
     }
 
     .schedule-head {
@@ -198,8 +230,8 @@
 
     .tabs {
       display: inline-flex;
-      background: #10131B;
-      border: 1px solid #232A38;
+      background: var(--bg);
+      border: 1px solid var(--border);
       border-radius: 12px;
       padding: 3px;
       gap: 2px;
@@ -219,13 +251,11 @@
     }
 
     .tab-btn.active {
-      background: #2563EB;
-      color: #FFFFFF;
+      background: var(--accent-start);
+      color: var(--hero-text);
     }
 
-    .day-block + .day-block {
-      margin-top: 12px;
-    }
+    .day-block + .day-block { margin-top: 12px; }
 
     .day-header {
       display: flex;
@@ -240,7 +270,7 @@
       font-weight: 800;
       letter-spacing: 0.05em;
       text-transform: uppercase;
-      color: var(--blue);
+      color: var(--accent-text);
     }
 
     .day-title.secondary { color: var(--amber); }
@@ -256,57 +286,78 @@
       gap: 5px;
     }
 
+    .lesson-list.compact { gap: 3px; }
+
     .lesson-row {
       display: flex;
       align-items: center;
-      gap: 10px;
-      background: var(--row-bg);
-      border: 1px solid #2B3447;
-      border-radius: 13px;
-      padding: 8px 10px;
+      gap: 9px;
+      background: var(--lesson-bg, var(--row-bg));
+      border: var(--lesson-border-w, 1px) solid var(--border);
+      border-radius: 12px;
+      padding: 7px 10px;
+    }
+
+    .lesson-row.compact {
+      padding: 4.5px 8px;
+      border-radius: 9px;
+      gap: 7px;
     }
 
     .lesson-row.is-now {
-      background: linear-gradient(135deg, rgba(37, 99, 235, 0.25), rgba(79, 70, 229, 0.18));
-      border-color: rgba(96, 165, 250, 0.65);
+      background: var(--accent-bg);
+      border: 1px solid var(--accent-text);
     }
 
     .lesson-row.is-exam {
-      background: rgba(245, 158, 11, 0.11);
-      border-color: rgba(251, 191, 36, 0.45);
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
     }
 
     .lesson-time {
-      flex: 0 0 42px;
-      font-size: 10.5px;
-      line-height: 1.3;
+      flex: 0 0 40px;
+      font-size: calc(10px * var(--font-mult));
+      line-height: 1.25;
       font-weight: 700;
-      color: var(--blue);
+      color: var(--accent-text);
       font-variant-numeric: tabular-nums;
     }
 
+    .lesson-row.compact .lesson-time { flex: 0 0 36px; }
     .lesson-row.is-exam .lesson-time { color: var(--amber); }
-    .lesson-row.is-now .lesson-time { color: #BFDBFE; }
 
-    .lesson-main {
-      flex: 1;
-      min-width: 0;
-    }
+    .lesson-main { flex: 1; min-width: 0; }
 
     .lesson-subject {
-      font-size: 12.5px;
-      line-height: 1.3;
+      font-size: calc(12.5px * var(--font-mult));
+      line-height: 1.25;
       font-weight: 700;
       color: var(--text-soft);
       word-break: break-word;
     }
 
+    .lesson-row.compact .lesson-subject {
+      font-size: calc(11.2px * var(--font-mult));
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     .lesson-teacher {
       margin-top: 2px;
-      font-size: 10.8px;
+      font-size: calc(10.5px * var(--font-mult));
       line-height: 1.25;
       color: var(--sub);
       word-break: break-word;
+    }
+
+    .lesson-teacher-inline {
+      font-size: calc(9.5px * var(--font-mult));
+      color: var(--sub);
+      max-width: 96px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .empty-state {
@@ -341,38 +392,13 @@
       color: var(--text);
       font-size: 13.5px;
       font-weight: 600;
-      padding: 0 12px;
+      padding: 0 34px 0 12px;
       outline: none;
       appearance: none;
       -webkit-appearance: none;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
       background-repeat: no-repeat;
       background-position: right 12px center;
-      padding-right: 34px;
-    }
-
-    .icon-btn {
-      width: 44px;
-      height: 44px;
-      border-radius: 16px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: #D1D5DB;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex: 0 0 auto;
-      padding: 0;
-      transition: transform 0.1s ease, opacity 0.15s ease;
-    }
-
-    .icon-btn:active { transform: scale(0.95); }
-    .icon-btn.spinning svg { animation: spin 0.7s linear infinite; }
-
-    @keyframes spin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
     }
 
     /* Карточки действий */
@@ -396,9 +422,10 @@
       text-decoration: none;
       color: inherit;
       cursor: pointer;
-      transition: transform 0.08s ease, opacity 0.15s ease, border-color 0.15s ease;
+      transition: transform 0.08s ease, opacity 0.15s ease;
     }
 
+    .action-card.hidden { display: none; }
     .action-card:active { transform: scale(0.985); }
     .action-card:disabled, .action-card.disabled {
       opacity: 0.48;
@@ -408,8 +435,8 @@
     .action-card.hero {
       border: 0;
       padding: 16px;
-      background: linear-gradient(135deg, #2563EB 0%, #4F46E5 100%);
-      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.25);
+      background: linear-gradient(135deg, var(--accent-start) 0%, var(--accent-end) 100%);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
     }
 
     .action-icon {
@@ -422,28 +449,22 @@
       justify-content: center;
     }
 
-    .action-icon.white { background: rgba(255, 255, 255, 0.18); color: #FFFFFF; }
+    .action-icon.white { background: rgba(255, 255, 255, 0.22); color: var(--hero-text); }
     .action-icon.indigo { background: var(--indigo-bg); color: #A5B4FC; }
-    .action-icon.emerald { background: var(--emerald-bg); color: #34D399; }
+    .action-icon.emerald { background: var(--emerald-bg); color: var(--emerald); }
     .action-icon.amber { background: var(--amber-bg); color: var(--amber); }
 
-    .action-text {
-      flex: 1;
-      min-width: 0;
-    }
+    .action-text { flex: 1; min-width: 0; }
 
     .action-title {
       display: block;
-      font-size: 15px;
+      font-size: calc(15px * var(--font-mult));
       font-weight: 700;
       line-height: 1.25;
       color: var(--text-soft);
     }
 
-    .action-card.hero .action-title {
-      color: #FFFFFF;
-      font-size: 15.5px;
-    }
+    .action-card.hero .action-title { color: var(--hero-text); font-size: calc(15.5px * var(--font-mult)); }
 
     .action-desc {
       display: block;
@@ -452,22 +473,16 @@
       color: var(--sub);
     }
 
-    .action-card.hero .action-desc { color: #DBEAFE; }
+    .action-card.hero .action-desc { color: var(--hero-sub); }
 
-    .chevron {
-      width: 20px;
-      height: 20px;
-      flex: 0 0 auto;
-      color: rgba(255, 255, 255, 0.5);
-    }
-
-    .action-card.hero .chevron { color: rgba(255, 255, 255, 0.85); }
+    .chevron { width: 20px; height: 20px; flex: 0 0 auto; color: var(--sub); opacity: 0.7; }
+    .action-card.hero .chevron { color: var(--hero-text); opacity: 0.85; }
 
     /* Статус */
     .status-pill {
       margin-top: 14px;
-      background: #141822;
-      border: 1px solid #242B3A;
+      background: var(--card-deep);
+      border: 1px solid var(--border);
       border-radius: 14px;
       padding: 10px 12px;
       font-size: 12.5px;
@@ -498,13 +513,14 @@
       text-align: center;
     }
 
+    .hint.hidden { display: none; }
     .hint b { color: var(--sub); font-weight: 600; }
 
-    /* Модалка предпросмотра картинки */
+    /* Модалки */
     .modal {
       position: fixed;
       inset: 0;
-      background: rgba(8, 10, 15, 0.95);
+      background: rgba(8, 10, 15, 0.94);
       display: none;
       flex-direction: column;
       padding: max(16px, env(safe-area-inset-top)) 14px max(20px, env(safe-area-inset-bottom));
@@ -521,20 +537,16 @@
       margin-bottom: 10px;
     }
 
-    .modal-title {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--text);
-    }
+    .modal-title { font-size: 15px; font-weight: 800; color: #F9FAFB; }
 
     .modal-close {
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
+      border: 1px solid #30374A;
+      background: #1A1F2B;
+      color: #F9FAFB;
       min-height: 36px;
       padding: 0 14px;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       border-radius: 10px;
       cursor: pointer;
     }
@@ -544,9 +556,11 @@
       overflow: auto;
       -webkit-overflow-scrolling: touch;
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: center;
     }
+
+    .modal-body.center { align-items: center; }
 
     .modal-body img {
       max-width: 100%;
@@ -558,15 +572,177 @@
       margin-top: 10px;
       text-align: center;
       font-size: 12px;
-      color: var(--sub);
+      color: #9CA3AF;
+    }
+
+    /* Панель персонализации */
+    .panel {
+      width: 100%;
+      max-width: 440px;
+      background: #141822;
+      border: 1px solid #2A3040;
+      border-radius: 20px;
+      padding: 16px;
+      color: #F3F4F6;
+      margin-bottom: 24px;
+    }
+
+    .sec-label {
+      margin: 14px 0 8px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #9CA3AF;
+    }
+
+    .sec-label:first-child { margin-top: 0; }
+
+    .wp-preview {
+      border-radius: 16px;
+      padding: 10px;
+      background: linear-gradient(135deg, #1F2937 0%, #312E81 55%, #0F172A 100%);
+    }
+
+    .wp-card {
+      border-radius: 14px;
+      padding: 9px 10px;
+      transition: all 0.15s ease;
+    }
+
+    .wp-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .wp-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      border-radius: 8px;
+      padding: 4px 7px;
+      font-size: 10.5px;
+      margin-top: 3px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      border: 1px solid #2A3040;
+      background: #191D26;
+      color: #E5E7EB;
+      border-radius: 11px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      border-color: transparent;
+      background: var(--accent-start);
+      color: var(--hero-text);
+    }
+
+    .swatches {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .swatch {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .swatch.active { border-color: #FFFFFF; box-shadow: 0 0 0 2px rgba(255,255,255,0.22); }
+
+    .ctrl-box {
+      background: #191D26;
+      border: 1px solid #2A3040;
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      margin-bottom: 4px;
+    }
+
+    .slider-head span:last-child { color: #93C5FD; font-weight: 700; }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-start);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      color: #E5E7EB;
+      cursor: pointer;
+    }
+
+    .toggle-row input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent-start);
+    }
+
+    .text-inp {
+      width: 100%;
+      border-radius: 11px;
+      border: 1px solid #2A3040;
+      background: #0F1117;
+      color: #F9FAFB;
+      padding: 9px 11px;
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .btn-reset {
+      margin-top: 14px;
+      width: 100%;
+      min-height: 44px;
+      border-radius: 13px;
+      border: 1px solid #5A2C33;
+      background: #2B1B1E;
+      color: #FCA5A5;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     /* Модалка виджета для iPhone */
     .guide-box {
       width: 100%;
       max-width: 420px;
-      background: var(--card);
-      border: 1px solid var(--border);
+      background: #191D26;
+      border: 1px solid #2A3040;
       border-radius: 20px;
       padding: 18px;
       margin: auto;
@@ -575,7 +751,7 @@
     .guide-steps {
       margin: 0;
       padding-left: 18px;
-      color: var(--text-soft);
+      color: #F3F4F6;
       font-size: 13.5px;
       line-height: 1.55;
       display: flex;
@@ -589,8 +765,8 @@
       margin: 12px 0 0;
       font-size: 12px;
       line-height: 1.45;
-      color: var(--sub);
-      background: var(--card-deep);
+      color: #9CA3AF;
+      background: #141822;
       border: 1px solid #262E3F;
       border-radius: 12px;
       padding: 10px 12px;
@@ -606,10 +782,10 @@
     .guide-btn {
       width: 100%;
       min-height: 46px;
-      border: 1px solid var(--border);
+      border: 1px solid #2A3040;
       border-radius: 14px;
-      background: var(--row-bg);
-      color: var(--text);
+      background: #1F2533;
+      color: #F9FAFB;
       font-size: 14px;
       font-weight: 700;
       display: flex;
@@ -630,7 +806,7 @@
       text-align: center;
       font-size: 12px;
       font-weight: 600;
-      color: var(--emerald);
+      color: #34D399;
       min-height: 16px;
     }
   </style>
@@ -642,12 +818,18 @@
       <div class="logo-box">
         <img src="apple-touch-icon.png" alt="СПб КАП" />
       </div>
-      <div>
+      <div class="head-mid">
         <div class="title-row">
-          <h1>СПб КАП</h1>
-          <span class="pill-blue">18 143-26</span>
+          <h1 id="appTitleText">СПб КАП</h1>
+          <span class="pill-accent">18 143-26</span>
         </div>
       </div>
+      <button id="btnSettings" class="icon-btn" type="button" aria-label="Персонализация" title="Персонализация">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
     </header>
 
     <!-- Живая карточка ближайшего занятия -->
@@ -660,15 +842,15 @@
       <div id="nextMeta" class="next-meta">Автообновление каждые 2 часа</div>
     </section>
 
-    <!-- Карточки расписания (как виджеты 4×2 / 4×4 / неделя) -->
-    <section class="schedule-card">
+    <!-- Карточки расписания -->
+    <section id="scheduleCard" class="schedule-card">
       <div class="schedule-head">
         <div class="tabs" role="tablist">
           <button class="tab-btn active" data-mode="today" role="tab" aria-selected="true">День</button>
           <button class="tab-btn" data-mode="two" role="tab" aria-selected="false">2 дня</button>
           <button class="tab-btn" data-mode="week" role="tab" aria-selected="false">Неделя</button>
         </div>
-        <span id="scheduleCount" class="pill-blue">—</span>
+        <span id="scheduleCount" class="pill-accent">—</span>
       </div>
       <div id="scheduleBody">
         <div class="empty-state">Загружаю занятия…</div>
@@ -743,7 +925,7 @@
         </span>
         <span class="action-text">
           <span class="action-title">Виджеты на iPhone</span>
-          <span class="action-desc">Scriptable • 2×2, 4×2, 4×4 и экран блокировки</span>
+          <span class="action-desc">Scriptable • подхватывает вашу тему и прозрачность</span>
         </span>
         <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
       </button>
@@ -755,42 +937,111 @@
       <span id="statusText">Загружаю актуальное расписание…</span>
     </div>
 
-    <p class="hint">
+    <p id="hintText" class="hint">
       <b>На iPhone:</b> Safari → «Поделиться» → <b>«На экран «Домой»»</b>.<br />
-      Нажмите PNG, чтобы сохранить в Фото, или <b>.ics</b> для добавления всех пар в Календарь.
+      Оформление и прозрачность настраиваются кнопкой <b>⚙</b> в правом верхнем углу.
     </p>
   </main>
 
+  <!-- Модалка PNG -->
   <div id="imgModal" class="modal" role="dialog" aria-modal="true">
     <div class="modal-top">
       <span id="modalTitle" class="modal-title"></span>
       <button id="modalClose" class="modal-close" type="button">Закрыть</button>
     </div>
-    <div class="modal-body">
+    <div class="modal-body center">
       <img id="modalImg" alt="Расписание" />
     </div>
     <div class="modal-tip">Зажмите картинку → «Сохранить в Фото»</div>
   </div>
 
+  <!-- Модалка персонализации -->
+  <div id="settingsModal" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-top">
+      <span class="modal-title">Персонализация</span>
+      <button id="settingsClose" class="modal-close" type="button">Готово</button>
+    </div>
+    <div class="modal-body">
+      <div class="panel">
+        <div class="sec-label">Превью карточки / виджета</div>
+        <div class="wp-preview">
+          <div id="wpCard" class="wp-card">
+            <div class="wp-head">
+              <span id="wpTitle">СПб КАП • Завтра</span>
+              <span id="wpBadge" class="pill-accent">6 пар</span>
+            </div>
+            <div id="wpRow1" class="wp-row"></div>
+            <div id="wpRow2" class="wp-row"></div>
+          </div>
+        </div>
+
+        <div class="sec-label">Тема</div>
+        <div id="themeChips" class="chips"></div>
+
+        <div class="sec-label">Акцентный цвет</div>
+        <div id="accentSwatches" class="swatches"></div>
+
+        <div class="sec-label">Прозрачность и вид карточек</div>
+        <div class="ctrl-box">
+          <div>
+            <div class="slider-head"><span>Фон карточек / виджета</span><span id="valBgAlpha">92%</span></div>
+            <input id="rngBgAlpha" type="range" min="0" max="100" value="92" />
+          </div>
+          <div>
+            <div class="slider-head"><span>Фон плашек пар</span><span id="valRowAlpha">88%</span></div>
+            <input id="rngRowAlpha" type="range" min="0" max="100" value="88" />
+          </div>
+          <label class="toggle-row"><span>Рамка карточек / виджета</span><input id="chkBorder" type="checkbox" checked /></label>
+          <label class="toggle-row"><span>Показывать преподавателя</span><input id="chkTeacher" type="checkbox" checked /></label>
+          <label class="toggle-row"><span>Показывать кабинет</span><input id="chkRoom" type="checkbox" checked /></label>
+          <label class="toggle-row"><span>Показывать площадку</span><input id="chkLocation" type="checkbox" checked /></label>
+          <label class="toggle-row"><span>Время обновления в iOS 4×4</span><input id="chkUpdated" type="checkbox" checked /></label>
+        </div>
+
+        <div class="sec-label">Плотность строк</div>
+        <div id="densityChips" class="chips"></div>
+
+        <div class="sec-label">Размер шрифта</div>
+        <div id="fontChips" class="chips"></div>
+
+        <div class="sec-label">Экран сайта</div>
+        <div class="ctrl-box">
+          <div>
+            <div class="slider-head"><span>Заголовок (пусто = «СПб КАП»)</span></div>
+            <input id="inpTitle" class="text-inp" type="text" maxlength="24" placeholder="СПб КАП" />
+          </div>
+          <label class="toggle-row"><span>Карточка «Ближайшее занятие»</span><input id="chkNextCard" type="checkbox" checked /></label>
+          <label class="toggle-row"><span>Кнопка «Анна Викторовна»</span><input id="chkTeacherBtn" type="checkbox" checked /></label>
+          <label class="toggle-row"><span>Кнопка «Календарь (.ics)»</span><input id="chkIcsBtn" type="checkbox" checked /></label>
+          <label class="toggle-row"><span>Кнопка «Виджеты на iPhone»</span><input id="chkIosBtn" type="checkbox" checked /></label>
+          <label class="toggle-row"><span>Подсказка внизу</span><input id="chkHint" type="checkbox" checked /></label>
+        </div>
+
+        <button id="btnResetPrefs" class="btn-reset" type="button">Сбросить оформление по умолчанию</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модалка виджета для iPhone -->
   <div id="widgetModal" class="modal" role="dialog" aria-modal="true">
     <div class="modal-top">
       <span class="modal-title">Виджеты на iPhone</span>
       <button id="widgetModalClose" class="modal-close" type="button">Закрыть</button>
     </div>
-    <div class="modal-body">
+    <div class="modal-body center">
       <div class="guide-box">
         <ol class="guide-steps">
           <li>Установите бесплатное приложение <b>Scriptable</b> из App Store.</li>
-          <li>Нажмите <b>«Скопировать скрипт»</b> ниже.</li>
-          <li>Откройте Scriptable → <b>+</b> → вставьте код → назовите скрипт <b>СПб КАП</b> → <b>Done</b>.</li>
-          <li>Зажмите рабочий стол iPhone → <b>+</b> → <b>Scriptable</b> → выберите размер (<b>2×2</b>, <b>4×2</b> или <b>4×4</b>).</li>
-          <li>Зажмите виджет → <b>«Редактировать виджет»</b> → поле <b>Script</b> → выберите <b>СПб КАП</b>.</li>
+          <li>Нажмите <b>«Скопировать скрипт»</b> — ваша текущая тема, цвет и прозрачность уже вошьются в код.</li>
+          <li>Откройте Scriptable → <b>+</b> → вставьте код → назовите <b>СПб КАП</b> → <b>Done</b>.</li>
+          <li>Зажмите экран iPhone → <b>+</b> → <b>Scriptable</b> → размер <b>2×2</b>, <b>4×2</b> (влезают все 6 пар!) или <b>4×4</b>.</li>
+          <li>Зажмите виджет → <b>«Редактировать виджет»</b> → <b>Script: СПб КАП</b>.</li>
         </ol>
-        <p class="guide-note">Также поддерживаются виджеты <b>Экрана блокировки</b> (прямоугольный и строчный). Расписание кэшируется локально и обновляется само.</p>
+        <p class="guide-note">Поддерживаются также виджеты <b>Экрана блокировки</b>. Если захотите прозрачный фон — поставьте в ⚙ «Фон карточек / виджета» на <b>0%</b> и заново скопируйте скрипт.</p>
         <div class="guide-actions">
-          <button id="btnCopyWidget" class="guide-btn primary" type="button">Скопировать скрипт</button>
+          <button id="btnCopyWidget" class="guide-btn primary" type="button">Скопировать скрипт (с моими настройками)</button>
           <a class="guide-btn" href="https://apps.apple.com/app/scriptable/id1405459188" target="_blank" rel="noopener">Открыть Scriptable в App Store</a>
-          <a class="guide-btn" href="spbkap_widget.js" target="_blank" rel="noopener">Открыть файл скрипта (.js)</a>
+          <a class="guide-btn" href="spbkap_widget.js" target="_blank" rel="noopener">Открыть чистый файл скрипта (.js)</a>
         </div>
         <div id="widgetCopyStatus" class="guide-status"></div>
       </div>
@@ -798,33 +1049,321 @@
   </div>
 
   <script>
+    const PREFS_KEY = "spbkap_prefs_v1";
+
+    const DEFAULT_PREFS = {
+      theme: "obsidian",
+      accent: "blue",
+      bgOpacity: 92,
+      rowOpacity: 88,
+      showBorder: true,
+      showTeacher: true,
+      showRoom: true,
+      showLocation: true,
+      showUpdated: true,
+      density: "auto",
+      fontScale: "normal",
+      title: "",
+      showNextCard: true,
+      showTeacherBtn: true,
+      showIcsBtn: true,
+      showIosBtn: true,
+      showHint: true
+    };
+
+    const THEMES = {
+      obsidian: { name: "Обсидиан", light: false, bg: "#0F1117", card: "#191D26", deep: "#141822", row: "#1F2533", border: "#2A3040", text: "#F9FAFB", soft: "#F3F4F6", sub: "#9CA3AF", muted: "#6B7280" },
+      oled:     { name: "OLED",     light: false, bg: "#000000", card: "#0A0A0D", deep: "#050507", row: "#141418", border: "#26262C", text: "#FAFAFA", soft: "#F4F4F5", sub: "#A1A1AA", muted: "#71717A" },
+      mono:     { name: "Ч/Б Моно", light: false, bg: "#0A0A0A", card: "#141414", deep: "#101010", row: "#1D1D1D", border: "#2F2F2F", text: "#FFFFFF", soft: "#F5F5F5", sub: "#A3A3A3", muted: "#737373" },
+      graphite: { name: "Графит",   light: false, bg: "#16181D", card: "#20242C", deep: "#1B1E26", row: "#282D38", border: "#363C4A", text: "#F3F4F6", soft: "#E5E7EB", sub: "#9CA3AF", muted: "#6B7280" },
+      midnight: { name: "Полночь",  light: false, bg: "#0B1220", card: "#121C30", deep: "#0E1728", row: "#1A2742", border: "#2A3B5E", text: "#F8FAFC", soft: "#E2E8F0", sub: "#94A3B8", muted: "#64748B" },
+      light:    { name: "Светлая",  light: true,  bg: "#F3F4F6", card: "#FFFFFF", deep: "#EBEEF3", row: "#E5EAF2", border: "#CBD5E1", text: "#111827", soft: "#1F2937", sub: "#4B5563", muted: "#6B7280" }
+    };
+
+    const ACCENTS = {
+      blue:    { start: "#2563EB", end: "#4F46E5", text: "#93C5FD", textLight: "#1D4ED8", bg: "rgba(37,99,235,0.22)", bgLight: "#DBEAFE", heroText: "#FFFFFF", heroSub: "#DBEAFE" },
+      indigo:  { start: "#6366F1", end: "#4338CA", text: "#A5B4FC", textLight: "#4338CA", bg: "rgba(99,102,241,0.22)", bgLight: "#E0E7FF", heroText: "#FFFFFF", heroSub: "#E0E7FF" },
+      emerald: { start: "#10B981", end: "#059669", text: "#6EE7B7", textLight: "#047857", bg: "rgba(16,185,129,0.20)", bgLight: "#D1FAE5", heroText: "#FFFFFF", heroSub: "#D1FAE5" },
+      amber:   { start: "#F59E0B", end: "#D97706", text: "#FBBF24", textLight: "#B45309", bg: "rgba(245,158,11,0.20)", bgLight: "#FEF3C7", heroText: "#111827", heroSub: "#3B2504" },
+      pink:    { start: "#EC4899", end: "#DB2777", text: "#F9A8D4", textLight: "#BE185D", bg: "rgba(236,72,153,0.20)", bgLight: "#FCE7F3", heroText: "#FFFFFF", heroSub: "#FCE7F3" },
+      mono:    { start: "#E5E7EB", end: "#9CA3AF", text: "#F5F5F5", textLight: "#111827", bg: "rgba(255,255,255,0.14)", bgLight: "#E5E7EB", heroText: "#111111", heroSub: "#374151" }
+    };
+
+    const DENSITIES = [
+      { id: "auto", label: "Авто" },
+      { id: "compact", label: "Компактно" },
+      { id: "full", label: "Подробно" }
+    ];
+
+    const FONTS = [
+      { id: "small", label: "Мелкий", mult: 0.90 },
+      { id: "normal", label: "Обычный", mult: 1.00 },
+      { id: "large", label: "Крупный", mult: 1.12 }
+    ];
+
+    function loadPrefs() {
+      try {
+        const raw = localStorage.getItem(PREFS_KEY);
+        if (!raw) return { ...DEFAULT_PREFS };
+        return { ...DEFAULT_PREFS, ...JSON.parse(raw) };
+      } catch (_) {
+        return { ...DEFAULT_PREFS };
+      }
+    }
+
+    function savePrefs() {
+      try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (_) {}
+    }
+
+    function hexToRgba(hex, alpha) {
+      const h = hex.replace("#", "");
+      const r = parseInt(h.slice(0, 2), 16);
+      const g = parseInt(h.slice(2, 4), 16);
+      const b = parseInt(h.slice(4, 6), 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(2)})`;
+    }
+
+    let prefs = loadPrefs();
+    let meta = null;
+    let viewMode = "today";
+
+    const appTitleText = document.getElementById("appTitleText");
+    const themeColorMeta = document.getElementById("themeColorMeta");
     const weekSelect = document.getElementById("weekSelect");
     const btnRefresh = document.getElementById("btnRefresh");
+    const btnSettings = document.getElementById("btnSettings");
     const btnGroup = document.getElementById("btnGroup");
     const btnTeacher = document.getElementById("btnTeacher");
     const btnIcs = document.getElementById("btnIcs");
+    const btnIosWidget = document.getElementById("btnIosWidget");
     const nextCard = document.getElementById("nextCard");
     const nextLabel = document.getElementById("nextLabel");
     const nextRoom = document.getElementById("nextRoom");
     const nextSubject = document.getElementById("nextSubject");
     const nextMeta = document.getElementById("nextMeta");
+    const scheduleCard = document.getElementById("scheduleCard");
     const scheduleBody = document.getElementById("scheduleBody");
     const scheduleCount = document.getElementById("scheduleCount");
     const statusPill = document.getElementById("statusPill");
     const statusText = document.getElementById("statusText");
+    const hintText = document.getElementById("hintText");
     const imgModal = document.getElementById("imgModal");
     const modalImg = document.getElementById("modalImg");
     const modalTitle = document.getElementById("modalTitle");
     const modalClose = document.getElementById("modalClose");
-    const btnIosWidget = document.getElementById("btnIosWidget");
+    const settingsModal = document.getElementById("settingsModal");
+    const settingsClose = document.getElementById("settingsClose");
     const widgetModal = document.getElementById("widgetModal");
     const widgetModalClose = document.getElementById("widgetModalClose");
     const btnCopyWidget = document.getElementById("btnCopyWidget");
     const widgetCopyStatus = document.getElementById("widgetCopyStatus");
     const tabButtons = Array.from(document.querySelectorAll(".tab-btn"));
 
-    let meta = null;
-    let viewMode = "today";
+    const themeChips = document.getElementById("themeChips");
+    const accentSwatches = document.getElementById("accentSwatches");
+    const densityChips = document.getElementById("densityChips");
+    const fontChips = document.getElementById("fontChips");
+    const rngBgAlpha = document.getElementById("rngBgAlpha");
+    const rngRowAlpha = document.getElementById("rngRowAlpha");
+    const valBgAlpha = document.getElementById("valBgAlpha");
+    const valRowAlpha = document.getElementById("valRowAlpha");
+    const chkBorder = document.getElementById("chkBorder");
+    const chkTeacher = document.getElementById("chkTeacher");
+    const chkRoom = document.getElementById("chkRoom");
+    const chkLocation = document.getElementById("chkLocation");
+    const chkUpdated = document.getElementById("chkUpdated");
+    const inpTitle = document.getElementById("inpTitle");
+    const chkNextCard = document.getElementById("chkNextCard");
+    const chkTeacherBtn = document.getElementById("chkTeacherBtn");
+    const chkIcsBtn = document.getElementById("chkIcsBtn");
+    const chkIosBtn = document.getElementById("chkIosBtn");
+    const chkHint = document.getElementById("chkHint");
+    const btnResetPrefs = document.getElementById("btnResetPrefs");
+
+    function applyPrefs() {
+      const t = THEMES[prefs.theme] || THEMES.obsidian;
+      const aRaw = ACCENTS[prefs.accent] || ACCENTS.blue;
+      const aStart = (t.light && prefs.accent === "mono") ? "#111827" : aRaw.start;
+      const aEnd = (t.light && prefs.accent === "mono") ? "#374151" : aRaw.end;
+      const aText = t.light ? aRaw.textLight : aRaw.text;
+      const aBg = t.light ? aRaw.bgLight : aRaw.bg;
+      const heroText = (t.light && prefs.accent === "mono") ? "#FFFFFF" : aRaw.heroText;
+      const heroSub = (t.light && prefs.accent === "mono") ? "#D1D5DB" : aRaw.heroSub;
+      const fm = (FONTS.find((f) => f.id === prefs.fontScale) || FONTS[1]).mult;
+
+      const root = document.documentElement.style;
+      root.setProperty("--bg", t.bg);
+      root.setProperty("--card", t.card);
+      root.setProperty("--card-deep", t.deep);
+      root.setProperty("--row-bg", t.row);
+      root.setProperty("--border", t.border);
+      root.setProperty("--text", t.text);
+      root.setProperty("--text-soft", t.soft);
+      root.setProperty("--sub", t.sub);
+      root.setProperty("--muted", t.muted);
+      root.setProperty("--accent-start", aStart);
+      root.setProperty("--accent-end", aEnd);
+      root.setProperty("--accent-text", aText);
+      root.setProperty("--accent-bg", aBg);
+      root.setProperty("--accent-border", hexToRgba(aText, 0.35));
+      root.setProperty("--hero-text", heroText);
+      root.setProperty("--hero-sub", heroSub);
+      root.setProperty("--amber", t.light ? "#92400E" : "#FBBF24");
+      root.setProperty("--amber-bg", t.light ? "#FEF3C7" : "rgba(245, 158, 11, 0.16)");
+      root.setProperty("--amber-border", t.light ? "#D97706" : "rgba(251, 191, 36, 0.38)");
+      root.setProperty("--emerald", t.light ? "#059669" : "#10B981");
+      root.setProperty("--emerald-bg", t.light ? "#D1FAE5" : "rgba(16, 185, 129, 0.18)");
+      root.setProperty("--indigo-bg", t.light ? "#E0E7FF" : "rgba(99, 102, 241, 0.20)");
+      root.setProperty("--shadow", t.light ? "0 8px 24px rgba(15, 23, 42, 0.08)" : "0 10px 28px rgba(0, 0, 0, 0.28)");
+      root.setProperty("--font-mult", String(fm));
+
+      const bgA = Math.max(0, Math.min(100, prefs.bgOpacity)) / 100;
+      const rowA = Math.max(0, Math.min(100, prefs.rowOpacity)) / 100;
+      root.setProperty("--next-bg", hexToRgba(t.deep, bgA));
+      root.setProperty("--sched-bg", hexToRgba(t.deep, bgA));
+      root.setProperty("--lesson-bg", hexToRgba(t.row, rowA));
+      root.setProperty("--border-w", prefs.showBorder ? "1px" : "0px");
+      root.setProperty("--lesson-border-w", rowA > 0.1 ? "1px" : "0px");
+
+      themeColorMeta.setAttribute("content", t.bg);
+      appTitleText.textContent = (prefs.title || "").trim() || "СПб КАП";
+
+      nextCard.classList.toggle("hidden", !prefs.showNextCard);
+      btnTeacher.classList.toggle("hidden", !prefs.showTeacherBtn);
+      btnIcs.classList.toggle("hidden", !prefs.showIcsBtn);
+      btnIosWidget.classList.toggle("hidden", !prefs.showIosBtn);
+      hintText.classList.toggle("hidden", !prefs.showHint);
+
+      updateSettingsUi(t, aStart, aText, aBg, heroText, bgA, rowA);
+      if (meta) {
+        renderNextCard();
+        renderScheduleView();
+      }
+    }
+
+    function updateSettingsUi(t, aStart, aText, aBg, heroText, bgA, rowA) {
+      valBgAlpha.textContent = `${prefs.bgOpacity}%`;
+      valRowAlpha.textContent = `${prefs.rowOpacity}%`;
+      rngBgAlpha.value = prefs.bgOpacity;
+      rngRowAlpha.value = prefs.rowOpacity;
+      chkBorder.checked = prefs.showBorder;
+      chkTeacher.checked = prefs.showTeacher;
+      chkRoom.checked = prefs.showRoom;
+      chkLocation.checked = prefs.showLocation;
+      chkUpdated.checked = prefs.showUpdated;
+      if (document.activeElement !== inpTitle) inpTitle.value = prefs.title;
+      chkNextCard.checked = prefs.showNextCard;
+      chkTeacherBtn.checked = prefs.showTeacherBtn;
+      chkIcsBtn.checked = prefs.showIcsBtn;
+      chkIosBtn.checked = prefs.showIosBtn;
+      chkHint.checked = prefs.showHint;
+
+      Array.from(themeChips.children).forEach((el) => el.classList.toggle("active", el.dataset.id === prefs.theme));
+      Array.from(densityChips.children).forEach((el) => el.classList.toggle("active", el.dataset.id === prefs.density));
+      Array.from(fontChips.children).forEach((el) => el.classList.toggle("active", el.dataset.id === prefs.fontScale));
+      Array.from(accentSwatches.children).forEach((el) => {
+        const active = el.dataset.id === prefs.accent;
+        el.classList.toggle("active", active);
+        el.textContent = active ? "✓" : "";
+      });
+
+      const wpCard = document.getElementById("wpCard");
+      const wpTitle = document.getElementById("wpTitle");
+      const wpBadge = document.getElementById("wpBadge");
+      const wpRow1 = document.getElementById("wpRow1");
+      const wpRow2 = document.getElementById("wpRow2");
+
+      wpCard.style.background = hexToRgba(t.deep, bgA);
+      wpCard.style.border = prefs.showBorder
+        ? `1px solid ${hexToRgba(t.border, bgA > 0 ? Math.min(0.85, bgA * 0.5 + 0.25) : 0.35)}`
+        : "1px solid transparent";
+      wpTitle.textContent = `${(prefs.title || "").trim() || "СПб КАП"} • Завтра`;
+      wpTitle.style.color = t.text;
+      wpBadge.style.background = aBg;
+      wpBadge.style.color = aText;
+
+      const fillPreviewRow = (node, time, subj, teach, room) => {
+        node.innerHTML = "";
+        node.style.background = hexToRgba(t.row, rowA);
+        node.style.border = rowA > 0.1 ? `1px solid ${hexToRgba(t.border, Math.min(0.8, rowA))}` : "1px solid transparent";
+        node.style.color = t.soft;
+        const tm = el("span", "", time);
+        tm.style.cssText = `font-weight:700;color:${aText};flex:0 0 34px;font-size:9.5px;`;
+        node.appendChild(tm);
+        const mid = el("div", "");
+        mid.style.cssText = "flex:1;min-width:0;";
+        const s = el("div", "", subj);
+        s.style.cssText = "font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;";
+        mid.appendChild(s);
+        if (prefs.showTeacher && prefs.density !== "compact") {
+          const te = el("div", "", teach);
+          te.style.cssText = `font-size:9px;color:${t.sub};`;
+          mid.appendChild(te);
+        }
+        node.appendChild(mid);
+        if (prefs.showRoom) {
+          const rm = el("span", "pill-amber", room);
+          rm.style.fontSize = "9px";
+          node.appendChild(rm);
+        }
+      };
+      fillPreviewRow(wpRow1, "09:00", "Физ-ра", "Федоров Т.Ю.", "сп. з");
+      fillPreviewRow(wpRow2, "10:40", "Обществознание", "Куминова В.Н.", "22");
+    }
+
+    function buildControls() {
+      Object.entries(THEMES).forEach(([id, t]) => {
+        const b = el("button", "chip", t.name);
+        b.type = "button";
+        b.dataset.id = id;
+        b.addEventListener("click", () => { prefs.theme = id; savePrefs(); applyPrefs(); });
+        themeChips.appendChild(b);
+      });
+      Object.entries(ACCENTS).forEach(([id, a]) => {
+        const s = el("button", "swatch", "");
+        s.type = "button";
+        s.dataset.id = id;
+        s.style.background = a.start;
+        s.style.color = id === "mono" ? "#111111" : a.heroText;
+        s.addEventListener("click", () => { prefs.accent = id; savePrefs(); applyPrefs(); });
+        accentSwatches.appendChild(s);
+      });
+      DENSITIES.forEach((d) => {
+        const b = el("button", "chip", d.label);
+        b.type = "button";
+        b.dataset.id = d.id;
+        b.addEventListener("click", () => { prefs.density = d.id; savePrefs(); applyPrefs(); });
+        densityChips.appendChild(b);
+      });
+      FONTS.forEach((f) => {
+        const b = el("button", "chip", f.label);
+        b.type = "button";
+        b.dataset.id = f.id;
+        b.addEventListener("click", () => { prefs.fontScale = f.id; savePrefs(); applyPrefs(); });
+        fontChips.appendChild(b);
+      });
+
+      rngBgAlpha.addEventListener("input", () => { prefs.bgOpacity = Number(rngBgAlpha.value); savePrefs(); applyPrefs(); });
+      rngRowAlpha.addEventListener("input", () => { prefs.rowOpacity = Number(rngRowAlpha.value); savePrefs(); applyPrefs(); });
+      const bindChk = (node, key) => node.addEventListener("change", () => { prefs[key] = node.checked; savePrefs(); applyPrefs(); });
+      bindChk(chkBorder, "showBorder");
+      bindChk(chkTeacher, "showTeacher");
+      bindChk(chkRoom, "showRoom");
+      bindChk(chkLocation, "showLocation");
+      bindChk(chkUpdated, "showUpdated");
+      bindChk(chkNextCard, "showNextCard");
+      bindChk(chkTeacherBtn, "showTeacherBtn");
+      bindChk(chkIcsBtn, "showIcsBtn");
+      bindChk(chkIosBtn, "showIosBtn");
+      bindChk(chkHint, "showHint");
+      inpTitle.addEventListener("input", () => { prefs.title = inpTitle.value; savePrefs(); applyPrefs(); });
+
+      btnResetPrefs.addEventListener("click", () => {
+        prefs = { ...DEFAULT_PREFS };
+        savePrefs();
+        applyPrefs();
+      });
+    }
 
     function setStatus(text, state = "ok") {
       statusText.textContent = text;
@@ -833,23 +1372,17 @@
     }
 
     function mskNow() {
-      const fmt = new Intl.DateTimeFormat("en-CA", {
-        timeZone: "Europe/Moscow",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false
-      });
-      const parts = {};
-      fmt.formatToParts(new Date()).forEach((p) => { parts[p.type] = p.value; });
-      const hour = Number(parts.hour === "24" ? 0 : parts.hour);
-      const minute = Number(parts.minute);
-      const todayIso = `${parts.year}-${parts.month}-${parts.day}`;
-      const tomorrowDt = new Date(Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day) + 1));
-      const tomorrowIso = tomorrowDt.toISOString().slice(0, 10);
-      return { todayIso, tomorrowIso, nowMin: hour * 60 + minute };
+      const d = new Date(Date.now() + 3 * 3600 * 1000);
+      const y = d.getUTCFullYear();
+      const m = d.getUTCMonth();
+      const day = d.getUTCDate();
+      const hh = d.getUTCHours();
+      const mm = d.getUTCMinutes();
+      const pad = (n) => String(n).padStart(2, "0");
+      const todayIso = `${y}-${pad(m + 1)}-${pad(day)}`;
+      const tom = new Date(Date.UTC(y, m, day + 1));
+      const tomorrowIso = `${tom.getUTCFullYear()}-${pad(tom.getUTCMonth() + 1)}-${pad(tom.getUTCDate())}`;
+      return { todayIso, tomorrowIso, nowMin: hh * 60 + mm };
     }
 
     function pluralPairs(n) {
@@ -890,7 +1423,6 @@
         const isToday = day.date_iso === nowInfo.todayIso;
         const isTomorrow = day.date_iso === nowInfo.tomorrowIso;
         const isFuture = day.date_iso > nowInfo.todayIso;
-
         if (!isToday && !isFuture) continue;
         if (isToday && day.lessons.every((l) => l.end_min <= nowInfo.nowMin)) continue;
 
@@ -902,13 +1434,9 @@
               if (isToday && nowInfo.nowMin >= l.start_min && nowInfo.nowMin < l.end_min) {
                 label = "СЕЙЧАС ИДЁТ";
                 nextIsNow = true;
-              } else if (isToday) {
-                label = "СЕГОДНЯ ДАЛЕЕ";
-              } else if (isTomorrow) {
-                label = "ЗАВТРА";
-              } else {
-                label = `${day.day.toUpperCase()} • ${day.short_date}`;
-              }
+              } else if (isToday) label = "СЕГОДНЯ ДАЛЕЕ";
+              else if (isTomorrow) label = "ЗАВТРА";
+              else label = `${day.day.toUpperCase()} • ${day.short_date}`;
               break;
             }
           }
@@ -966,11 +1494,11 @@
       nextSubject.textContent = it.subject;
 
       const metaParts = [`${it.start}–${it.end}`];
-      if (it.teacher) metaParts.push(it.teacher);
-      if (meta.updated_at) metaParts.push(`обн. ${meta.updated_at.slice(11, 16) || meta.updated_at}`);
+      if (prefs.showTeacher && it.teacher) metaParts.push(it.teacher);
+      if (prefs.showUpdated && meta.updated_at) metaParts.push(`обн. ${meta.updated_at.slice(11, 16) || meta.updated_at}`);
       nextMeta.textContent = metaParts.join(" • ");
 
-      if (it.room) {
+      if (prefs.showRoom && it.room) {
         nextRoom.textContent = it.room;
         nextRoom.classList.remove("hidden");
       } else {
@@ -1010,34 +1538,44 @@
         const head = el("div", "day-header");
         const titleClass = idx === 1 && viewMode === "two" ? "day-title secondary" : "day-title";
         head.appendChild(el("span", titleClass, getDayTitle(day, nowInfo)));
-        if (day.location) {
+        if (prefs.showLocation && day.location) {
           head.appendChild(el("span", "day-loc", day.location));
         }
         block.appendChild(head);
 
-        const list = el("div", "lesson-list");
+        const compact = prefs.density === "compact" || (prefs.density === "auto" && day.lessons.length >= 4 && viewMode !== "week");
+        const list = el("div", compact ? "lesson-list compact" : "lesson-list");
         const isToday = day.date_iso === nowInfo.todayIso;
+
         day.lessons.forEach((l) => {
           const isNow = isToday && nowInfo.nowMin >= l.start_min && nowInfo.nowMin < l.end_min;
-          let cls = "lesson-row";
+          let cls = compact ? "lesson-row compact" : "lesson-row";
           if (l.is_exam) cls += " is-exam";
           else if (isNow) cls += " is-now";
 
           const row = el("div", cls);
           const time = el("div", "lesson-time");
-          time.appendChild(document.createTextNode(l.start));
-          time.appendChild(document.createElement("br"));
-          time.appendChild(document.createTextNode(l.end));
+          if (compact) {
+            time.textContent = l.start;
+          } else {
+            time.appendChild(document.createTextNode(l.start));
+            time.appendChild(document.createElement("br"));
+            time.appendChild(document.createTextNode(l.end));
+          }
           row.appendChild(time);
 
           const main = el("div", "lesson-main");
           main.appendChild(el("div", "lesson-subject", l.subject));
-          if (l.teacher) {
+          if (!compact && prefs.showTeacher && l.teacher) {
             main.appendChild(el("div", "lesson-teacher", l.teacher));
           }
           row.appendChild(main);
 
-          if (l.room) {
+          if (compact && prefs.showTeacher && l.teacher) {
+            row.appendChild(el("span", "lesson-teacher-inline", l.teacher.split(" ")[0]));
+          }
+
+          if (prefs.showRoom && l.room) {
             row.appendChild(el("span", "pill-amber", l.room));
           }
           list.appendChild(row);
@@ -1104,6 +1642,22 @@
       }
     }
 
+    async function copyTextFallback(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return;
+      }
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+    }
+
     tabButtons.forEach((btn) => {
       btn.addEventListener("click", () => {
         viewMode = btn.dataset.mode;
@@ -1123,6 +1677,8 @@
 
     btnRefresh.addEventListener("click", () => loadMeta(true));
     nextCard.addEventListener("click", () => loadMeta(true));
+    btnSettings.addEventListener("click", () => settingsModal.classList.add("open"));
+    settingsClose.addEventListener("click", () => settingsModal.classList.remove("open"));
 
     btnGroup.addEventListener("click", () => {
       const w = selectedWeek();
@@ -1147,38 +1703,37 @@
       widgetModal.classList.add("open");
     });
 
-    widgetModalClose.addEventListener("click", () => {
-      widgetModal.classList.remove("open");
-    });
-
-    async function copyTextFallback(text) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(text);
-        return;
-      }
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.focus();
-      ta.select();
-      document.execCommand("copy");
-      ta.remove();
-    }
+    widgetModalClose.addEventListener("click", () => widgetModal.classList.remove("open"));
 
     btnCopyWidget.addEventListener("click", async () => {
-      widgetCopyStatus.style.color = "var(--amber)";
-      widgetCopyStatus.textContent = "Загружаю скрипт…";
+      widgetCopyStatus.style.color = "#FBBF24";
+      widgetCopyStatus.textContent = "Собираю скрипт с вашими настройками…";
       try {
         const resp = await fetch(`spbkap_widget.js?t=${Date.now()}`, { cache: "no-store" });
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-        const code = await resp.text();
+        let code = await resp.text();
+        const cfgObj = {
+          theme: prefs.theme,
+          accent: prefs.accent,
+          bgOpacity: prefs.bgOpacity,
+          rowOpacity: prefs.rowOpacity,
+          showBorder: prefs.showBorder,
+          showTeacher: prefs.showTeacher,
+          showRoom: prefs.showRoom,
+          showUpdated: prefs.showUpdated,
+          density: prefs.density,
+          fontScale: prefs.fontScale,
+          title: (prefs.title || "").trim()
+        };
+        code = code.replace(
+          /const CONFIG = \/\*__SPBKAP_CONFIG__\*\/ \{[\s\S]*?\};/,
+          `const CONFIG = ${JSON.stringify(cfgObj, null, 2)};`
+        );
         await copyTextFallback(code);
-        widgetCopyStatus.style.color = "var(--emerald)";
-        widgetCopyStatus.textContent = "Скопировано! Вставьте в Scriptable → +";
+        widgetCopyStatus.style.color = "#34D399";
+        widgetCopyStatus.textContent = "Скопировано с вашей темой и прозрачностью! Вставьте в Scriptable → +";
       } catch (e) {
-        widgetCopyStatus.style.color = "var(--err)";
+        widgetCopyStatus.style.color = "#EF4444";
         widgetCopyStatus.textContent = "Не удалось скопировать — откройте файл скрипта ниже";
       }
     });
@@ -1221,6 +1776,8 @@
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("sw.js").catch(() => {});
     }
+    buildControls();
+    applyPrefs();
     loadMeta(false);
     setInterval(() => {
       if (meta) {
